@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess Number - Multiplayer Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(25, 25, 35, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #2c3e50, #4ca1af);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #fdbb2d;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            border: 2px solid transparent;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #4ca1af;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #4ca1af, #2c3e50);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(90deg, #fdbb2d, #b21f1f);
+        }
+        
+        .flex-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .player-list {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            min-height: 150px;
+        }
+        
+        .player {
+            display: inline-block;
+            background: rgba(76, 161, 175, 0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .game-area {
+            text-align: center;
+        }
+        
+        .number-display {
+            font-size: 5rem;
+            font-weight: 700;
+            color: #fdbb2d;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            margin: 20px 0;
+        }
+        
+        .timer {
+            font-size: 2rem;
+            margin: 15px 0;
+            color: #b21f1f;
+        }
+        
+        .slider-container {
+            margin: 30px 0;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 20px;
+        }
+        
+        .number-input {
+            font-size: 1.5rem;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .results {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .score-board {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .score-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            min-width: 150px;
+            text-align: center;
+        }
+        
+        .score {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fdbb2d;
+        }
+        
+        .eliminated {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+        
+        .instructions {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+        
+        .connection-status {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .connected {
+            background: rgba(46, 204, 113, 0.3);
+        }
+        
+        .disconnected {
+            background: rgba(231, 76, 60, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .flex-row {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .number-display {
+                font-size: 3.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Guess Number</h1>
+            <div class="subtitle">The Ultimate Battle of Strategy and Survival</div>
+        </div>
+        
+        <div class="content">
+            <!-- Main Menu Screen -->
+            <div id="main-menu" class="screen active">
+                <h2>Welcome to Guess Number</h2>
+                <p>Outsmart, predict, and survive — only one player will emerge victorious.</p>
+                
+                <div class="instructions">
+                    <h3>How to Play</h3>
+                    <p>1. Create or join a room with friends</p>
+                    <p>2. Each round, a random number between 0-100 is shown</p>
+                    <p>3. Choose a number you think will be closest to 80% of the average</p>
+                    <p>4. The closest player gains a point, others lose one</p>
+                    <p>5. If you reach -10 points, you're eliminated!</p>
+                </div>
+                
+                <div class="flex-row">
+                    <button id="create-room-btn" class="btn">Create Room</button>
+                    <button id="join-room-btn" class="btn btn-secondary">Join Room</button>
+                </div>
+            </div>
+            
+            <!-- Create Room Screen -->
+            <div id="create-room" class="screen">
+                <h2>Create a New Room</h2>
+                
+                <div class="form-group">
+                    <label for="host-name">Your Name</label>
+                    <input type="text" id="host-name" placeholder="Enter your name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="room-password">Room Password</label>
+                    <input type="password" id="room-password" placeholder="Set a password for the room">
+                </div>
+                
+                <button id="create-btn" class="btn">Create Room</button>
+                <button class="btn btn-secondary back-btn">Back</button>
+            </div>
+            
+            <!-- Join Room Screen -->
+            <div id="join-room" class="screen">
+                <h2>Join a Room</h2>
+                
+                <div class="form-group">
+                    <label for="player-name">Your Name</label>
+                    <input type="text" id="player-name" placeholder="Enter your name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="room-id">Room ID</label>
+                    <input type="text" id="room-id" placeholder="Enter room ID">
+                </div>
+                
+                <div class="form-group">
+                    <label for="join-password">Room Password</label>
+                    <input type="password" id="join-password" placeholder="Enter room password">
+                </div>
+                
+                <button id="join-btn" class="btn">Join Room</button>
+                <button class="btn btn-secondary back-btn">Back</button>
+            </div>
+            
+            <!-- Lobby Screen -->
+            <div id="lobby" class="screen">
+                <h2>Room Lobby</h2>
+                <p>Room ID: <span id="display-room-id">ABCD1234</span></p>
+                
+                <h3>Players</h3>
+                <div id="players-list" class="player-list">
+                    <div class="player">Player 1 (Host)</div>
+                </div>
+                
+                <button id="start-game-btn" class="btn">Start Game</button>
+                <button class="btn btn-secondary back-btn">Leave Room</button>
+            </div>
+            
+            <!-- Game Screen -->
+            <div id="game" class="screen">
+                <h2>Round <span id="round-number">1</span></h2>
+                
+                <div class="number-display" id="random-number">67</div>
+                
+                <div class="timer" id="countdown">60</div>
+                
+                <div class="slider-container">
+                    <input type="range" min="0" max="100" value="50" class="slider" id="number-slider">
+                    <input type="number" min="0" max="100" value="50" class="number-input" id="number-input">
+                </div>
+                
+                <button id="submit-guess" class="btn">Submit Guess</button>
+                
+                <div class="score-board" id="score-board">
+                    <div class="score-card">
+                        <div class="player-name">Player 1</div>
+                        <div class="score">0</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Results Screen -->
+            <div id="results" class="screen">
+                <h2>Round Results</h2>
+                
+                <div class="results">
+                    <p>Average of all guesses: <span id="average">54.2</span></p>
+                    <p>Target number (80% of average): <span id="target">43.4</span></p>
+                    <p>Closest guess: <span id="winner">Player 3</span> with <span id="winning-guess">42</span></p>
+                </div>
+                
+                <div class="score-board" id="results-score-board">
+                    <div class="score-card">
+                        <div class="player-name">Player 1</div>
+                        <div class="score">-1</div>
+                    </div>
+                </div>
+                
+                <button id="next-round-btn" class="btn">Next Round</button>
+            </div>
+            
+            <!-- Game Over Screen -->
+            <div id="game-over" class="screen">
+                <h2>Game Over</h2>
+                
+                <div class="number-display" id="winner-name">Player 3</div>
+                
+                <p>is the ultimate winner!</p>
+                
+                <div class="score-board" id="final-scores">
+                    <div class="score-card">
+                        <div class="player-name">Player 1</div>
+                        <div class="score">-5</div>
+                    </div>
+                </div>
+                
+                <button id="back-to-menu" class="btn">Back to Main Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="connection-status" class="connection-status disconnected">Disconnected</div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Connect to Socket.IO server
+        const socket = io();
+        
+        // DOM Elements
+        const screens = document.querySelectorAll('.screen');
+        const mainMenu = document.getElementById('main-menu');
+        const createRoomScreen = document.getElementById('create-room');
+        const joinRoomScreen = document.getElementById('join-room');
+        const lobbyScreen = document.getElementById('lobby');
+        const gameScreen = document.getElementById('game');
+        const resultsScreen = document.getElementById('results');
+        const gameOverScreen = document.getElementById('game-over');
+        const connectionStatus = document.getElementById('connection-status');
+        
+        // Buttons
+        const createRoomBtn = document.getElementById('create-room-btn');
+        const joinRoomBtn = document.getElementById('join-room-btn');
+        const createBtn = document.getElementById('create-btn');
+        const joinBtn = document.getElementById('join-btn');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const submitGuessBtn = document.getElementById('submit-guess');
+        const nextRoundBtn = document.getElementById('next-round-btn');
+        const backToMenuBtn = document.getElementById('back-to-menu');
+        const backButtons = document.querySelectorAll('.back-btn');
+        
+        // Form inputs
+        const hostNameInput = document.getElementById('host-name');
+        const playerNameInput = document.getElementById('player-name');
+        const roomPasswordInput = document.getElementById('room-password');
+        const roomIdInput = document.getElementById('room-id');
+        const joinPasswordInput = document.getElementById('join-password');
+        
+        // Game elements
+        const numberSlider = document.getElementById('number-slider');
+        const numberInput = document.getElementById('number-input');
+        const randomNumberDisplay = document.getElementById('random-number');
+        const countdownDisplay = document.getElementById('countdown');
+        const roundNumberDisplay = document.getElementById('round-number');
+        const playersList = document.getElementById('players-list');
+        const scoreBoard = document.getElementById('score-board');
+        const resultsScoreBoard = document.getElementById('results-score-board');
+        const finalScores = document.getElementById('final-scores');
+        const averageDisplay = document.getElementById('average');
+        const targetDisplay = document.getElementById('target');
+        const winnerDisplay = document.getElementById('winner');
+        const winningGuessDisplay = document.getElementById('winning-guess');
+        const winnerNameDisplay = document.getElementById('winner-name');
+        const displayRoomId = document.getElementById('display-room-id');
+        
+        // Game state
+        let currentScreen = 'main-menu';
+        let players = [];
+        let roundTime = 60;
+        let countdown;
+        let currentRound = 1;
+        let playerScores = {};
+        let playerGuesses = {};
+        let isHost = false;
+        let roomId = '';
+        let playerName = '';
+        let currentRandomNumber = 0;
+        
+        // Socket event handlers
+        socket.on('connect', () => {
+            connectionStatus.textContent = 'Connected';
+            connectionStatus.classList.remove('disconnected');
+            connectionStatus.classList.add('connected');
+        });
+        
+        socket.on('disconnect', () => {
+            connectionStatus.textContent = 'Disconnected';
+            connectionStatus.classList.remove('connected');
+            connectionStatus.classList.add('disconnected');
+        });
+        
+        socket.on('room-created', (data) => {
+            roomId = data.roomId;
+            displayRoomId.textContent = roomId;
+            showScreen('lobby');
+            updatePlayersList(data.players);
+        });
+        
+        socket.on('room-joined', (data) => {
+            roomId = data.roomId;
+            displayRoomId.textContent = roomId;
+            showScreen('lobby');
+            updatePlayersList(data.players);
+            
+            // Disable start button for non-host players
+            if (!isHost) {
+                startGameBtn.style.display = 'none';
+            }
+        });
+        
+        socket.on('player-joined', (data) => {
+            updatePlayersList(data.players);
+        });
+        
+        socket.on('player-left', (data) => {
+            updatePlayersList(data.players);
+        });
+        
+        socket.on('game-started', (data) => {
+            currentRound = 1;
+            playerScores = data.scores;
+            showScreen('game');
+            startRound(data.randomNumber);
+        });
+        
+        socket.on('round-update', (data) => {
+            countdownDisplay.textContent = data.timeLeft;
+        });
+        
+        socket.on('round-ended', (data) => {
+            clearInterval(countdown);
+            showRoundResults(data);
+        });
+        
+        socket.on('next-round', (data) => {
+            currentRound = data.round;
+            playerScores = data.scores;
+            showScreen('game');
+            startRound(data.randomNumber);
+        });
+        
+        socket.on('game-ended', (data) => {
+            showScreen('results');
+            setTimeout(() => {
+                winnerNameDisplay.textContent = data.winner;
+                updateScoreBoard(finalScores, data.scores);
+                showScreen('game-over');
+            }, 2000);
+        });
+        
+        socket.on('error', (data) => {
+            alert(data.message);
+        });
+        
+        // Event Listeners
+        createRoomBtn.addEventListener('click', () => showScreen('create-room'));
+        joinRoomBtn.addEventListener('click', () => showScreen('join-room'));
+        
+        createBtn.addEventListener('click', createRoom);
+        joinBtn.addEventListener('click', joinRoom);
+        startGameBtn.addEventListener('click', startGame);
+        submitGuessBtn.addEventListener('click', submitGuess);
+        nextRoundBtn.addEventListener('click', nextRound);
+        backToMenuBtn.addEventListener('click', () => {
+            socket.emit('leave-room');
+            showScreen('main-menu');
+        });
+        
+        backButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                socket.emit('leave-room');
+                showScreen('main-menu');
+            });
+        });
+        
+        // Sync slider and number input
+        numberSlider.addEventListener('input', () => {
+            numberInput.value = numberSlider.value;
+        });
+        
+        numberInput.addEventListener('input', () => {
+            if (numberInput.value > 100) numberInput.value = 100;
+            if (numberInput.value < 0) numberInput.value = 0;
+            numberSlider.value = numberInput.value;
+        });
+        
+        // Functions
+        function showScreen(screenName) {
+            screens.forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenName).classList.add('active');
+            currentScreen = screenName;
+        }
+        
+        function createRoom() {
+            playerName = hostNameInput.value.trim();
+            const password = roomPasswordInput.value.trim();
+            
+            if (!playerName) {
+                alert('Please enter your name');
+                return;
+            }
+            
+            if (!password) {
+                alert('Please set a room password');
+                return;
+            }
+            
+            isHost = true;
+            socket.emit('create-room', { playerName, password });
+        }
+        
+        function joinRoom() {
+            playerName = playerNameInput.value.trim();
+            const roomId = roomIdInput.value.trim();
+            const password = joinPasswordInput.value.trim();
+            
+            if (!playerName) {
+                alert('Please enter your name');
+                return;
+            }
+            
+            if (!roomId) {
+                alert('Please enter a room ID');
+                return;
+            }
+            
+            if (!password) {
+                alert('Please enter the room password');
+                return;
+            }
+            
+            isHost = false;
+            socket.emit('join-room', { playerName, roomId, password });
+        }
+        
+        function updatePlayersList(playersData) {
+            players = playersData;
+            playersList.innerHTML = '';
+            players.forEach(player => {
+                const playerEl = document.createElement('div');
+                playerEl.className = 'player';
+                playerEl.textContent = player.name + (player.isHost ? ' (Host)' : '');
+                playersList.appendChild(playerEl);
+            });
+        }
+        
+        function updateScoreBoard(container, scores) {
+            container.innerHTML = '';
+            players.forEach(player => {
+                const scoreCard = document.createElement('div');
+                scoreCard.className = `score-card ${scores[player.id] <= -10 ? 'eliminated' : ''}`;
+                
+                const playerName = document.createElement('div');
+                playerName.className = 'player-name';
+                playerName.textContent = player.name;
+                
+                const score = document.createElement('div');
+                score.className = 'score';
+                score.textContent = scores[player.id];
+                
+                scoreCard.appendChild(playerName);
+                scoreCard.appendChild(score);
+                container.appendChild(scoreCard);
+            });
+        }
+        
+        function startGame() {
+            socket.emit('start-game');
+        }
+        
+        function startRound(randomNumber) {
+            roundNumberDisplay.textContent = currentRound;
+            currentRandomNumber = randomNumber;
+            randomNumberDisplay.textContent = randomNumber;
+            
+            // Reset UI
+            numberSlider.value = 50;
+            numberInput.value = 50;
+            submitGuessBtn.disabled = false;
+        }
+        
+        function submitGuess() {
+            const guess = parseInt(numberInput.value);
+            submitGuessBtn.disabled = true;
+            socket.emit('submit-guess', { guess });
+        }
+        
+        function showRoundResults(data) {
+            averageDisplay.textContent = data.average.toFixed(2);
+            targetDisplay.textContent = data.target.toFixed(2);
+            winnerDisplay.textContent = data.winnerName;
+            winningGuessDisplay.textContent = data.winningGuess;
+            
+            updateScoreBoard(resultsScoreBoard, data.scores);
+            showScreen('results');
+        }
+        
+        function nextRound() {
+            socket.emit('next-round');
+        }
+        
+        // Initialize with sample players for demo
+        players = [{id: "1", name: "Player 1", isHost: true}];
+        updatePlayersList();
+    </script>
+</body>
+</html>
